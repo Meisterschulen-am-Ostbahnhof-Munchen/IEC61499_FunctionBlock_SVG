@@ -28,6 +28,11 @@ Available as both a **Python** script and a **JavaScript** module (browser + Nod
 - Optional background grid with three hierarchy levels (dotted, dashed, thick dashed)
 - Configurable block sizes and margins via INI settings file
 
+### Structured Data Type Renderer (`dtp_to_svg.py`)
+- Renders a 4diac structured data type (`.dtp`, root element `DataType`) as a box with the type name and one row per field (`name : type`)
+- Python only, stdlib only, same fonts and type colors as the single FB converter
+- Usage: `python dtp_to_svg.py input.dtp -o output.svg [--font-url path/to/TGL-0-17_std.ttf]`
+
 ### ECC Renderer (`ecc_to_svg.py`)
 - Renders the execution control chart (ECC) of a basic function block (`.fbt`) as an SVG state diagram
 - Python only, needs `drawsvg` (`pip install drawsvg`)
