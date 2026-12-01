@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import math
 import xml.etree.ElementTree as ET
 import drawsvg as draw
 import sys
@@ -258,7 +259,6 @@ class EccRenderer:
 
     def _draw_arrowhead_polygon(self, d, point, angle, color, arrow_size=12):
         """Draw an arrowhead as a filled polygon."""
-        import math
         arrow_point1_x = point[0] - arrow_size * math.cos(angle - math.pi/6)
         arrow_point1_y = point[1] - arrow_size * math.sin(angle - math.pi/6)
         arrow_point2_x = point[0] - arrow_size * math.cos(angle + math.pi/6)
@@ -418,7 +418,7 @@ class EccRenderer:
                                 layout2['x'] -= shift_amount
                                 if layout1['tw'] > 0: layout1['tx'] += shift_amount
                                 if layout2['tw'] > 0: layout2['tx'] -= shift_amount
-            if not has_moved: # No more overlaps, layout is stable
+            if not has_moved:  # No more overlaps, layout is stable
                 break
 
     def _group_vertically_aligned_states(self, states_list):
@@ -797,7 +797,6 @@ class EccRenderer:
             arrow_point_loop = self._bezier_point(t_arrow, p0_loop, p1_loop, p2_loop, p3_loop)
             arrow_deriv_loop = self._bezier_derivative(t_arrow, p0_loop, p1_loop, p2_loop, p3_loop)
             
-            import math
             angle_loop = math.atan2(arrow_deriv_loop[1], arrow_deriv_loop[0])
 
             arrow_color = self.cfg['colors']['transition']
@@ -830,7 +829,6 @@ class EccRenderer:
 
     def _draw_curved_transition(self, d, x1, y1, x2, y2, transition, index, s_side, e_side):
         """Draw a curved transition line and return label parameters."""
-        import math
         dx = x2 - x1
         dy = y2 - y1
         dist = math.sqrt(dx*dx + dy*dy) or 1
@@ -845,9 +843,9 @@ class EccRenderer:
         if obstruction_count > 1:
             detour_offset = 140 # Further increase for multiple obstructions
         elif obstruction_count > 0:
-            detour_offset = 100 # Increased offset if any obstruction
+            detour_offset = 100  # Increased offset if any obstruction
         else:
-            detour_offset = 70 # Base offset
+            detour_offset = 70  # Base offset
 
         if abs(y1 - y2) < Y_AXIS_THRESHOLD or abs(x1 - x2) < X_AXIS_THRESHOLD: # If source and destination are on roughly the same Y-axis
             # Less aggressive curving (closer to previous behavior)
@@ -923,7 +921,6 @@ class EccRenderer:
         arrow_deriv = self._bezier_derivative(t_arrow, (x1, y1), (cx1, cy1), (cx2, cy2), (x2, y2))
         
         # Calculate angle for the arrowhead
-        import math
         angle = math.atan2(arrow_deriv[1], arrow_deriv[0])
         
         # Determine arrow color (use configured transition color)
@@ -964,8 +961,8 @@ class EccRenderer:
         # Ensure a minimum width/height and add some padding
         x_shift = 0
         if self.node_layouts and min_x_content < 50:
-            x_shift = 50 - min_x_content # keep the left edge inside the canvas
-        dynamic_width = max(1200, max_x_content + x_shift + 100) # 100 for right padding
+            x_shift = 50 - min_x_content  # keep the left edge inside the canvas
+        dynamic_width = max(1200, max_x_content + x_shift + 100)  # 100 for right padding
         dynamic_height = max(800, max_y_content + 100) # 100 for bottom padding
 
         # Calculate vertical shift for centering
