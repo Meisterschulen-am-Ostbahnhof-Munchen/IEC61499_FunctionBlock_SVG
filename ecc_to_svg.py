@@ -4,7 +4,6 @@ import xml.etree.ElementTree as ET
 import drawsvg as draw
 import sys
 import os
-from typing import List, Dict, Tuple
 
 class EccRenderer:
     def __init__(self, fbt_path, output_path):
@@ -159,8 +158,6 @@ class EccRenderer:
         if not all_objects:
             return x, y  # No normalization possible
             
-        all_x = [obj['x'] for obj in self.states] + [obj['x'] for obj in self.transitions]
-        all_y = [obj['y'] for obj in self.states] + [obj['y'] for obj in self.transitions]
         # This is where the true min/max of the FBT coordinates are determined.
         # This will be used to translate the entire diagram to start from a reasonable origin (e.g., 0,0 or initial_padding).
         # These are instance variables set during parsing.
@@ -421,8 +418,8 @@ class EccRenderer:
                                 layout2['x'] -= shift_amount
                                 if layout1['tw'] > 0: layout1['tx'] += shift_amount
                                 if layout2['tw'] > 0: layout2['tx'] -= shift_amount
-                if not has_moved: # No more overlaps, layout is stable
-                    break
+            if not has_moved: # No more overlaps, layout is stable
+                break
 
     def _group_vertically_aligned_states(self, states_list):
         """Groups states that are vertically aligned based on their X-coordinates."""
@@ -737,7 +734,6 @@ class EccRenderer:
 
                 source_left_bound = layout['x'] - layout['sw']/2
                 source_right_bound = layout['x'] + layout['sw']/2
-                source_bottom_bound = layout['y'] + layout['sh']/2
 
                 # Prioritize horizontal connection if destination is clearly to the left or right
                 # Use a small tolerance for 'clear'
@@ -846,11 +842,12 @@ class EccRenderer:
         detour_axis, detour_direction, obstruction_count = self._check_for_intermediate_states(x1, y1, x2, y2, transition['source'], transition['destination'])
         
         # Adjust detour_offset based on obstruction_count
-        detour_offset = 70 # Base offset
-        if obstruction_count > 0:
-            detour_offset = 100 # Default increased offset if any obstruction
         if obstruction_count > 1:
             detour_offset = 140 # Further increase for multiple obstructions
+        elif obstruction_count > 0:
+            detour_offset = 100 # Increased offset if any obstruction
+        else:
+            detour_offset = 70 # Base offset
 
         if abs(y1 - y2) < Y_AXIS_THRESHOLD or abs(x1 - x2) < X_AXIS_THRESHOLD: # If source and destination are on roughly the same Y-axis
             # Less aggressive curving (closer to previous behavior)
@@ -965,7 +962,10 @@ class EccRenderer:
                 max_y_content = max(max_y_content, bbox['max_y'])
         
         # Ensure a minimum width/height and add some padding
-        dynamic_width = max(1200, max_x_content + 100) # 100 for right padding
+        x_shift = 0
+        if self.node_layouts and min_x_content < 50:
+            x_shift = 50 - min_x_content # keep the left edge inside the canvas
+        dynamic_width = max(1200, max_x_content + x_shift + 100) # 100 for right padding
         dynamic_height = max(800, max_y_content + 100) # 100 for bottom padding
 
         # Calculate vertical shift for centering
@@ -987,6 +987,9 @@ class EccRenderer:
 
             # Apply vertical shift to all node layouts
             for layout_key in self.node_layouts:
+                self.node_layouts[layout_key]['x'] += x_shift
+                if self.node_layouts[layout_key]['tw'] > 0:
+                    self.node_layouts[layout_key]['tx'] += x_shift
                 self.node_layouts[layout_key]['y'] += y_shift
                 if self.node_layouts[layout_key]['tw'] > 0:
                     self.node_layouts[layout_key]['ty'] += y_shift
@@ -1071,8 +1074,9 @@ if __name__ == "__main__":
         input_file = sys.argv[1]
         output_file = sys.argv[2]
         renderer = EccRenderer(input_file, output_file)
-        if renderer.parse():
-            renderer.draw()
+        if not renderer.parse():
+            sys.exit(1)
+        renderer.draw()
     else:
         # Default batch mode for current directory
         draw_ecc_to_svg_loop("./", "./")
