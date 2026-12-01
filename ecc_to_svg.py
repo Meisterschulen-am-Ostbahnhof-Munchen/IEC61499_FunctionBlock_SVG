@@ -962,8 +962,9 @@ class EccRenderer:
         x_shift = 0
         if self.node_layouts and min_x_content < 50:
             x_shift = 50 - min_x_content  # keep the left edge inside the canvas
-        dynamic_width = max(1200, max_x_content + x_shift + 100)  # 100 for right padding
-        dynamic_height = max(800, max_y_content + 100) # 100 for bottom padding
+        # 100 for right and bottom padding
+        dynamic_width = max(1200, max_x_content + x_shift + 100)
+        dynamic_height = max(800, max_y_content + 100)
 
         # Calculate vertical shift for centering
         y_shift = 0
@@ -1022,7 +1023,6 @@ class EccRenderer:
 def draw_ecc_to_svg_loop(source_dir, target_dir, file_extension=".fbt"):
     """Process all FBT files in a directory and generate ECC SVGs."""
     import glob
-    import os
     
     source_dir = source_dir or '.'
     target_dir = target_dir or '.'
