@@ -48,12 +48,14 @@ def render(name, pkg, fields, font_url=None):
     head = "%s" % name
     rows = ["%s : %s" % (n, t) for n, t in fields]
     longest = max([len(head), len(pkg)] + [len(r) for r in rows] + [10])
-    w = int(longest * CHAR_W + 2 * PAD + 20)
+    w = int(longest * CHAR_W + 2 * PAD + 16 + 20)  # 16 = inset of the field label
     h = HEAD_H + (ROW_H * max(len(rows), 1)) + PAD
     ff = "'TGL 0-17_std', 'TGL 0-17', TGL, 'Times New Roman', Times, serif"
     font_face = ""
     if font_url:
-        font_face = ("@font-face { font-family: 'TGL 0-17_std'; src: local('TGL 0-17_std'), url('%s') format('truetype'); }\n" % font_url)
+        css_url = font_url.replace("\\", "\\\\").replace("'", "\\'")
+        font_face = ("@font-face { font-family: 'TGL 0-17_std'; src: local('TGL 0-17_std'), "
+                     "url('%s') format('truetype'); }\n" % escape(css_url))
     s = ['<?xml version="1.0" encoding="UTF-8"?>',
          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">' % (w + 4, h + 4, w + 4, h + 4),
          "<style>%stext { font-family: %s; font-size: %dpx; fill: #000; }</style>" % (font_face, ff, FONT_SIZE),
