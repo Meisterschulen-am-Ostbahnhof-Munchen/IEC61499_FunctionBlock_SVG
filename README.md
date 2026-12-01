@@ -28,6 +28,11 @@ Available as both a **Python** script and a **JavaScript** module (browser + Nod
 - Optional background grid with three hierarchy levels (dotted, dashed, thick dashed)
 - Configurable block sizes and margins via INI settings file
 
+### ECC Renderer (`ecc_to_svg.py`)
+- Renders the execution control chart (ECC) of a basic function block (`.fbt`) as an SVG state diagram
+- Python only, needs `drawsvg` (`pip install drawsvg`)
+- Usage: `python ecc_to_svg.py input.fbt output.svg`
+
 ### Common
 - Uses TGL fonts for authentic technical drawing style
 - Dual Python/JavaScript implementations with identical output
